@@ -1,0 +1,6 @@
+{
+  "name": "한영수감각 — 영어 큰 수 · 단위 변환 스피드 퀴즈",
+  "description": "Million, Billion, 파운드, 마일, 피트, 화씨 등 영어 큰 수와 영미권 단위를 한국어 수감각으로 빠르게 훈련하는 스피드 퀴즈 및 즉시 변환기",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
