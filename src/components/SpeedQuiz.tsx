@@ -290,12 +290,11 @@ export function SpeedQuiz({
       const nextAttempts = [...attempts, attempt];
       setAttempts(nextAttempts);
 
-      // Auto-advance swiftly on correct, or on 60s mode
-      if ((isCorrect && settings.autoAdvanceOnCorrect) || mode === '60s') {
-        const delay = isCorrect ? 720 : 1200;
+      // Show feedback briefly and advance automatically on correct; require explicit Next on wrong
+      if (isCorrect && settings.autoAdvanceOnCorrect) {
         autoAdvanceTimerRef.current = window.setTimeout(() => {
           advanceQuestion(nextAttempts, newScore, newMaxStreak);
-        }, delay);
+        }, 650);
       }
     },
     [
@@ -303,7 +302,6 @@ export function SpeedQuiz({
       attempts,
       currentQuestion,
       maxStreak,
-      mode,
       phase,
       score,
       selectedOptionIdx,
@@ -837,14 +835,20 @@ export function SpeedQuiz({
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={() => advanceQuestion(attempts, score, maxStreak)}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <span>다음 문제 (Space)</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+              {!isCorrect || !settings.autoAdvanceOnCorrect ? (
+                <button
+                  type="button"
+                  onClick={() => advanceQuestion(attempts, score, maxStreak)}
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <span>다음 문제 (Space)</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              ) : (
+                <span className="text-xs font-medium text-emerald-700 whitespace-nowrap shrink-0">
+                  다음 문제로 이동 중...
+                </span>
+              )}
             </div>
           )}
         </div>
