@@ -440,7 +440,7 @@ export function FlipCardQuiz({
               <p className="text-xs font-medium text-blue-600 tracking-wide mb-2">
                 전체 카드 한눈에 보기 · 20~60장 세트
               </p>
-              <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight [text-wrap:balance]">
+              <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight break-keep">
                 카드를 전부 펼치고 빠르게 뒤집으며 수감각을 익히세요
               </h1>
               <p className="mt-2.5 text-sm text-slate-600 leading-relaxed">
