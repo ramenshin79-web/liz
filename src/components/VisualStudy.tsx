@@ -68,7 +68,7 @@ export function VisualStudy({ settings, onUpdateSettings, onPracticeCategory }: 
               시각적 수감각 스튜디오 · 8개 파트
             </p>
             <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
-              그래픽으로 이해하는 영미권 단위 비례
+              그래픽으로 이해하는 미국 단위 비례
             </h1>
             <p className="text-sm text-slate-600 mt-1.5">
               각 파트의 눈금과 도형을 직접 조절하며 숫자의 크기와 실생활 기준점을 직관적으로 익히세요.

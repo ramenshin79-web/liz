@@ -389,7 +389,7 @@ export function SpeedQuiz({
                 스피드 퀴즈 트레이너 · 8개 실전 영역
               </p>
               <h1 className="font-display text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight leading-tight [text-wrap:balance]">
-                영어 큰 수와 영미권 단위를 한국어 수감각으로 즉시 변환하세요
+                영어 큰 수와 미국 단위를 한국어 수감각으로 즉시 변환하세요
               </h1>
               <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
                 Million·Billion 단위부터 화폐, 무게(lb/oz), 거리(mile), 키(ft/in), 화씨 기온(°F), 그리고

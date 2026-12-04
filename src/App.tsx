@@ -166,7 +166,7 @@ export default function App() {
 
       <footer className="border-t border-slate-200 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-          <span>한영수감각 · 영어 큰 수 및 영미권 단위 변환 훈련</span>
+          <span>한영수감각 · 영어 큰 수 및 미국 단위 변환 훈련</span>
           <span>모든 기록은 사용 중인 브라우저에 안전하게 저장됩니다.</span>
         </div>
       </footer>

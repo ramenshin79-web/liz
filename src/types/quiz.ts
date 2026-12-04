@@ -30,7 +30,7 @@ export const CATEGORIES: CategoryMeta[] = [
     name: '영어 큰 수',
     shortName: '큰 수',
     englishLabel: 'Thousand · Million · Billion · Trillion',
-    description: '3자리 단위 영미권 큰 수를 한국어 만·억·조 체계로 즉시 변환',
+    description: '3자리 단위 영어 큰 수를 한국어 만·억·조 체계로 즉시 변환',
     example: '3.4 billion → 34억',
   },
   {

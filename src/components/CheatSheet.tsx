@@ -25,7 +25,7 @@ export function CheatSheet({ onPracticeCategory }: CheatSheetProps) {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
             <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
-              영어 큰 수 &amp; 영미권 단위 치트시트
+              영어 큰 수 &amp; 미국 단위 치트시트
             </h1>
             <p className="text-sm text-slate-600 mt-1">
               핵심 기준점 몇 개만 외워두면 뉴스·유튜브·해외 직구 숫자가 1초 만에 읽힙니다.
@@ -235,7 +235,7 @@ export function CheatSheet({ onPracticeCategory }: CheatSheetProps) {
           <div>
             <div className="text-xs font-medium text-blue-600">추천 추가 단위 · 일상 실전</div>
             <h2 className="font-display text-lg font-bold text-slate-900 mt-1">
-              이외에 꼭 알아둘 영미권 단위들
+              이외에 꼭 알아둘 미국 단위들
             </h2>
             <ul className="mt-3 space-y-2 text-xs text-slate-600">
               <li>
