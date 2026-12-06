@@ -60,6 +60,57 @@ function nextId(cat: CategoryId): string {
   return `${cat}-${Date.now()}-${questionCounter}`;
 }
 
+function intUnderThousandToWords(n: number): string {
+  const ones = [
+    'zero',
+    'one',
+    'two',
+    'three',
+    'four',
+    'five',
+    'six',
+    'seven',
+    'eight',
+    'nine',
+    'ten',
+    'eleven',
+    'twelve',
+    'thirteen',
+    'fourteen',
+    'fifteen',
+    'sixteen',
+    'seventeen',
+    'eighteen',
+    'nineteen',
+  ];
+  const tens = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+
+  if (n < 20) return ones[n] ?? '';
+  if (n < 100) {
+    const t = Math.floor(n / 10);
+    const r = n % 10;
+    return r === 0 ? tens[t] : `${tens[t]}-${ones[r]}`;
+  }
+  const h = Math.floor(n / 100);
+  const rem = n % 100;
+  return rem === 0 ? `${ones[h]} hundred` : `${ones[h]} hundred ${intUnderThousandToWords(rem)}`;
+}
+
+function numberToEnglishWords(num: number): string {
+  const str = String(num);
+  if (!str.includes('.')) {
+    return intUnderThousandToWords(Math.floor(num));
+  }
+  const [intPart, decPart] = str.split('.');
+  const digitWords = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+  const intWords = intUnderThousandToWords(Number(intPart));
+  const decWords = decPart
+    .split('')
+    .map((d) => digitWords[Number(d)] ?? d)
+    .join(' ');
+  return `${intWords} point ${decWords}`;
+}
+
 function generateLargeNumberQuestion(difficulty: Difficulty): QuizQuestion {
   type Spec = {
     prompt: string;
@@ -100,11 +151,16 @@ function generateLargeNumberQuestion(difficulty: Difficulty): QuizQuestion {
     { prompt: 'thirty-five million', value: 35_000_000, context: '영어 문장형 읽기', formulaHint: '35 × 100만 = 3,500만' },
     { prompt: 'three point two billion', value: 3_200_000_000, context: '영어 문장형 읽기', formulaHint: '3.2 × 10억 = 32억' },
     { prompt: 'four hundred fifty billion', value: 450_000_000_000, context: '영어 문장형 읽기', formulaHint: '450 × 10억 = 4,500억' },
-    { prompt: '2.35 trillion', value: 2_350_000_000_000, context: '국가 예산 2.35T', formulaHint: '2.35 × 1조 = 2조 3,500억' },
-    { prompt: '1.08 billion', value: 1_080_000_000, formulaHint: '1.08 × 10억 = 10억 8,000만' },
-    { prompt: '750 million', value: 750_000_000, formulaHint: '750 × 100만 = 7억 5,000만' },
-    { prompt: '18.5 billion', value: 18_500_000_000, formulaHint: '18.5 × 10억 = 185억' },
-    { prompt: '0.45 billion', value: 450_000_000, formulaHint: '0.45 × 10억 = 4억 5,000만' },
+    { prompt: 'two point three five trillion', value: 2_350_000_000_000, context: '영어 문장형 읽기', formulaHint: '2.35 × 1조 = 2조 3,500억' },
+    { prompt: 'one point zero eight billion', value: 1_080_000_000, context: '영어 문장형 읽기', formulaHint: '1.08 × 10억 = 10억 8,000만' },
+    { prompt: 'seven hundred fifty million', value: 750_000_000, context: '영어 문장형 읽기', formulaHint: '750 × 100만 = 7억 5,000만' },
+    { prompt: 'eighteen point five billion', value: 18_500_000_000, context: '영어 문장형 읽기', formulaHint: '18.5 × 10억 = 185억' },
+    { prompt: 'zero point four five billion', value: 450_000_000, context: '영어 문장형 읽기', formulaHint: '0.45 × 10억 = 4억 5,000만' },
+    { prompt: 'six hundred eighty thousand', value: 680_000, context: '영어 문장형 읽기', formulaHint: '680 × 1,000 = 68만' },
+    { prompt: 'ninety-five thousand', value: 95_000, context: '영어 문장형 읽기', formulaHint: '95 × 1,000 = 9만 5,000' },
+    { prompt: 'one hundred twenty million', value: 120_000_000, context: '영어 문장형 읽기', formulaHint: '120 × 100만 = 1억 2,000만' },
+    { prompt: 'twelve point four billion', value: 12_400_000_000, context: '영어 문장형 읽기', formulaHint: '12.4 × 10억 = 124억' },
+    { prompt: 'three point seven five trillion', value: 3_750_000_000_000, context: '영어 문장형 읽기', formulaHint: '3.75 × 1조 = 3조 7,500억' },
   ];
 
   const pool =
@@ -114,7 +170,7 @@ function generateLargeNumberQuestion(difficulty: Difficulty): QuizQuestion {
         ? intermediateSpecs
         : masterSpecs;
 
-  // 45% chance (or procedural variety for large card sets) to synthesize fresh clean combinations
+  // 50% chance (or procedural variety for large card sets) to synthesize fresh clean combinations
   let picked: Spec;
   if (Math.random() < 0.5) {
     const unitChoice = pickRandom([
@@ -128,19 +184,21 @@ function generateLargeNumberQuestion(difficulty: Difficulty): QuizQuestion {
         ? [2, 3, 4, 6, 7, 8, 9, 15, 20, 40, 50, 80, 200]
         : difficulty === 'intermediate'
           ? [1.2, 1.8, 2.4, 3.6, 4.5, 6.2, 8.5, 14, 18, 24, 32, 65, 120, 350]
-          : [1.15, 1.35, 2.45, 3.85, 5.25, 7.4, 9.6, 16.5, 28.5, 42.5, 180, 620];
+          : [1.15, 1.35, 2.45, 3.85, 5.25, 7.4, 9.6, 16.5, 28.5, 42, 64, 85, 140, 180, 320, 480, 620];
     const base = pickRandom(bases);
     // Keep thousand clean (>= 10K) and trillion reasonable
     const safeBase =
       unitChoice.name === 'thousand' && base < 10
-        ? base * 10
+        ? Math.round(base * 10)
         : unitChoice.name === 'trillion' && base > 20
           ? Number((base / 10).toFixed(1))
           : base;
     const val = Math.round(safeBase * unitChoice.mult);
+    const displayBase = difficulty === 'master' ? numberToEnglishWords(safeBase) : String(safeBase);
     picked = {
-      prompt: `${safeBase} ${unitChoice.name}`,
+      prompt: `${displayBase} ${unitChoice.name}`,
       value: val,
+      context: difficulty === 'master' ? '영어 문장형 읽기' : undefined,
       formulaHint: `${safeBase} ${unitChoice.formula} = ${formatKoreanLargeNumber(val)}`,
     };
   } else {
