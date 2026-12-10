@@ -10,6 +10,8 @@ export type CategoryId =
 
 export type Difficulty = 'beginner' | 'intermediate' | 'master';
 
+export type CurrencyScope = 'all' | 'small' | 'large';
+
 export type QuizMode = '10q' | '60s' | 'flip_match' | 'flip_flash';
 
 export type AppTab = 'quiz' | 'visual' | 'converter' | 'guide' | 'records';
@@ -37,9 +39,9 @@ export const CATEGORIES: CategoryMeta[] = [
     id: 'currency',
     name: '화폐 단위',
     shortName: '화폐',
-    englishLabel: 'USD $ · K / M / B → 원화',
-    description: '달러 뉴스·연봉·투자금 단위를 한국 원화 감각으로 환산',
-    example: '$25M → 약 350억 원',
+    englishLabel: '¢(센트) · $1~$1,000 · K / M / B → 원화',
+    description: '일상 소액(센트·$1~$1,000)부터 뉴스·투자금($M·$B)까지 원화 감각으로 환산',
+    example: '$15 → 약 2만 1,000원 · $25M → 약 350억 원',
   },
   {
     id: 'weight',

@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Download, FileDown, Printer, RefreshCw, X } from 'lucide-react';
-import { CATEGORIES, CategoryId, Difficulty, QuizQuestion, UserSettings } from '../types/quiz';
+import {
+  CATEGORIES,
+  CategoryId,
+  CurrencyScope,
+  Difficulty,
+  QuizQuestion,
+  UserSettings,
+} from '../types/quiz';
 import { generateQuizBatch } from '../utils/quizGenerator';
 import { extractSubjectiveUnit, generateAndDownloadExamPdf } from '../utils/examPdf';
 import { trackEvent } from '../utils/analytics';
@@ -26,6 +33,7 @@ export function PrintableExamModal({
   const [printSides, setPrintSides] = useState<'single' | 'double'>('single');
   const [perPageCount, setPerPageCount] = useState<20 | 30 | 40 | 50 | 60 | 70>(60);
   const [difficulty, setDifficulty] = useState<Difficulty>(initialDifficulty);
+  const [currencyScope, setCurrencyScope] = useState<CurrencyScope>('all');
   const [selectedCategories, setSelectedCategories] = useState<CategoryId[]>(
     initialCategories.length > 0 ? initialCategories : ALL_CATEGORY_IDS
   );
@@ -47,7 +55,16 @@ export function PrintableExamModal({
   useEffect(() => {
     setDownloadMessage(null);
     setPdfLink(null);
-  }, [title, printSides, perPageCount, difficulty, selectedCategories, includeAnswerSheet, seedNonce]);
+  }, [
+    title,
+    printSides,
+    perPageCount,
+    difficulty,
+    currencyScope,
+    selectedCategories,
+    includeAnswerSheet,
+    seedNonce,
+  ]);
 
   // Sync body class for @media print isolation
   useEffect(() => {
@@ -66,9 +83,11 @@ export function PrintableExamModal({
   const questions = useMemo(() => {
     if (!isOpen) return [];
     const cats = selectedCategories.length > 0 ? selectedCategories : ALL_CATEGORY_IDS;
-    return generateQuizBatch(cats, difficulty, totalQuestionCount, settings.usdToKrw);
+    return generateQuizBatch(cats, difficulty, totalQuestionCount, settings.usdToKrw, {
+      currencyScope,
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, selectedCategories, difficulty, totalQuestionCount, settings.usdToKrw, seedNonce]);
+  }, [isOpen, selectedCategories, difficulty, currencyScope, totalQuestionCount, settings.usdToKrw, seedNonce]);
 
   const pageChunks = useMemo(() => {
     const chunks: { questions: QuizQuestion[]; startIndex: number }[] = [];
@@ -474,6 +493,32 @@ ${areaEl.dataset.exportHtml ?? ''}
                 );
               })}
             </div>
+
+            {selectedCategories.includes('currency') && (
+              <div className="flex items-center gap-1 p-0.5 bg-slate-100 rounded-lg">
+                <span className="px-1.5 text-[11px] font-medium text-slate-500">화폐</span>
+                {(
+                  [
+                    { id: 'all', label: '혼합' },
+                    { id: 'small', label: '소액' },
+                    { id: 'large', label: '뉴스·사업' },
+                  ] as const
+                ).map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setCurrencyScope(s.id)}
+                    className={`px-2 py-1 rounded-md font-semibold cursor-pointer whitespace-nowrap ${
+                      currencyScope === s.id
+                        ? 'bg-white text-blue-600 shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            )}
 
             <label className="inline-flex items-center gap-1.5 text-slate-700 font-medium cursor-pointer ml-auto">
               <input

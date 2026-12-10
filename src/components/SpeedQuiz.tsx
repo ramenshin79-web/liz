@@ -15,6 +15,7 @@ import {
 import {
   CATEGORIES,
   CategoryId,
+  CurrencyScope,
   Difficulty,
   QuestionAttempt,
   QuizMode,
@@ -48,6 +49,12 @@ const MODE_OPTIONS: Array<{ id: QuizMode; label: string; desc: string }> = [
   { id: '60s', label: '60초 타임어택', desc: '1분 안에 최대한 많은 문제 풀기' },
 ];
 
+const CURRENCY_SCOPE_OPTIONS: Array<{ id: CurrencyScope; label: string; desc: string }> = [
+  { id: 'all', label: '전체 혼합', desc: '소액 + 뉴스/사업' },
+  { id: 'small', label: '일상 소액', desc: '센트(¢) · $1~$1,000' },
+  { id: 'large', label: '뉴스 · 사업', desc: '$10K · $M · $B · $T' },
+];
+
 const ALL_CATEGORY_IDS: CategoryId[] = CATEGORIES.map((c) => c.id);
 
 export function SpeedQuiz({
@@ -61,6 +68,7 @@ export function SpeedQuiz({
   const [selectedCategories, setSelectedCategories] = useState<CategoryId[]>(['large_number']);
   const [customCategories, setCustomCategories] = useState<CategoryId[]>(['large_number']);
   const [difficulty, setDifficulty] = useState<Difficulty>('intermediate');
+  const [currencyScope, setCurrencyScope] = useState<CurrencyScope>('all');
   const [mode, setMode] = useState<QuizMode>('10q');
 
   // Playing state
@@ -151,12 +159,14 @@ export function SpeedQuiz({
   );
 
   const startQuizWith = useCallback(
-    (cats: CategoryId[], diff: Difficulty, qMode: QuizMode) => {
+    (cats: CategoryId[], diff: Difficulty, qMode: QuizMode, cScope: CurrencyScope = currencyScope) => {
       clearAutoAdvance();
       finishedRef.current = false;
       const activeCats = cats.length > 0 ? cats : ALL_CATEGORY_IDS;
       const initialCount = qMode === '10q' ? 10 : 40;
-      const batch = generateQuizBatch(activeCats, diff, initialCount, settings.usdToKrw);
+      const batch = generateQuizBatch(activeCats, diff, initialCount, settings.usdToKrw, {
+        currencyScope: cScope,
+      });
 
       setQuestions(batch);
       setCurrentIndex(0);
@@ -174,14 +184,14 @@ export function SpeedQuiz({
       questionStartRef.current = now;
       setPhase('playing');
     },
-    [clearAutoAdvance, settings.usdToKrw]
+    [clearAutoAdvance, currencyScope, settings.usdToKrw]
   );
 
   // Trigger quick launch from Header or Records
   useEffect(() => {
     if (!quickLaunchConfig) return;
     setSelectedCategories(quickLaunchConfig.categories);
-    startQuizWith(quickLaunchConfig.categories, difficulty, mode);
+    startQuizWith(quickLaunchConfig.categories, difficulty, mode, currencyScope);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quickLaunchConfig?.nonce]);
 
@@ -226,7 +236,7 @@ export function SpeedQuiz({
       }
 
       if (mode === '60s' && currentIndex + 2 >= questions.length) {
-        const extra = generateQuestion(selectedCategories, difficulty, settings.usdToKrw);
+        const extra = generateQuestion(selectedCategories, difficulty, settings.usdToKrw, currencyScope);
         setQuestions((prev) => [...prev, extra]);
       }
 
@@ -237,6 +247,7 @@ export function SpeedQuiz({
     },
     [
       clearAutoAdvance,
+      currencyScope,
       currentIndex,
       difficulty,
       finishQuiz,
@@ -415,7 +426,7 @@ export function SpeedQuiz({
           </div>
 
           {/* Setup Controls Strip */}
-          <div className="mt-8 pt-6 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="mt-8 pt-6 border-t border-slate-100 grid grid-cols-1 lg:grid-cols-3 gap-5">
             <div>
               <div className="text-xs font-semibold text-slate-500 mb-2.5">퀴즈 모드</div>
               <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
@@ -458,6 +469,57 @@ export function SpeedQuiz({
                     >
                       <div className="text-sm font-semibold whitespace-nowrap">{opt.label}</div>
                       <div className="text-[11px] text-slate-500 mt-0.5 truncate">{opt.desc}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-2.5">
+                <span className="text-xs font-bold text-red-600">화폐 출제 범위</span>
+                <span
+                  className={`text-[11px] font-medium ${
+                    selectedCategories.includes('currency') ? 'text-blue-600' : 'text-slate-400'
+                  }`}
+                >
+                  {selectedCategories.includes('currency')
+                    ? '화폐 영역 적용 중'
+                    : '선택 시 화폐 자동 포함'}
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-xl">
+                {CURRENCY_SCOPE_OPTIONS.map((opt) => {
+                  const isCurrencyIncluded = selectedCategories.includes('currency');
+                  const active = isCurrencyIncluded && currencyScope === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => {
+                        setCurrencyScope(opt.id);
+                        if (!selectedCategories.includes('currency')) {
+                          const next =
+                            selectedCategories.length === 1 &&
+                            selectedCategories[0] === 'large_number'
+                              ? (['currency'] as CategoryId[])
+                              : ([...selectedCategories, 'currency'] as CategoryId[]);
+                          setSelectedCategories(next);
+                          if (next.length < ALL_CATEGORY_IDS.length) {
+                            setCustomCategories(next);
+                          }
+                        }
+                      }}
+                      className={`px-2.5 py-2.5 rounded-lg text-left transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-white text-blue-600 shadow-sm'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      <div className="text-xs sm:text-sm font-semibold whitespace-nowrap">
+                        {opt.label}
+                      </div>
+                      <div className="text-[10px] text-slate-500 mt-0.5 truncate">{opt.desc}</div>
                     </button>
                   );
                 })}

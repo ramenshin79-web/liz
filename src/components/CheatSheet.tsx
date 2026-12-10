@@ -109,13 +109,14 @@ export function CheatSheet({ onPracticeCategory }: CheatSheetProps) {
           <div>
             <div className="text-xs font-medium text-slate-500">1. 화폐 단위 · Currency</div>
             <h2 className="font-display text-lg font-bold text-slate-900 mt-1">
-              달러 큰 수 빠른 감각 (1,400원 기준)
+              일상 소액 ~ 큰 돈 감각 (1,400원 기준)
             </h2>
-            <ul className="mt-4 space-y-2 text-xs text-slate-600 font-mono-num">
-              <li className="flex justify-between"><span>$100K (연봉)</span><span className="font-semibold text-slate-900">약 1억 4,000만 원</span></li>
+            <ul className="mt-4 space-y-1.5 text-xs text-slate-600 font-mono-num">
+              <li className="flex justify-between"><span>50¢ (센트 · 잔돈)</span><span className="font-semibold text-slate-900">약 700원</span></li>
+              <li className="flex justify-between"><span>$1 · $10 (지폐)</span><span className="font-semibold text-slate-900">약 1,400원 · 1만 4,000원</span></li>
+              <li className="flex justify-between"><span>$100 · $1,000</span><span className="font-semibold text-slate-900">약 14만 원 · 140만 원</span></li>
+              <li className="flex justify-between pt-1.5 border-t border-slate-100"><span>$100K (연봉)</span><span className="font-semibold text-slate-900">약 1억 4,000만 원</span></li>
               <li className="flex justify-between"><span>$1M (백만 불)</span><span className="font-semibold text-slate-900">약 14억 원</span></li>
-              <li className="flex justify-between"><span>$10M</span><span className="font-semibold text-slate-900">약 140억 원</span></li>
-              <li className="flex justify-between"><span>$100M</span><span className="font-semibold text-slate-900">약 1,400억 원</span></li>
               <li className="flex justify-between"><span>$1B (유니콘)</span><span className="font-semibold text-slate-900">약 1조 4,000억 원</span></li>
             </ul>
           </div>

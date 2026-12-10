@@ -1,4 +1,4 @@
-import { CategoryId, Difficulty, QuizQuestion } from '../types/quiz';
+import { CategoryId, CurrencyScope, Difficulty, QuizQuestion } from '../types/quiz';
 import {
   acresToPyeong,
   cupsToMl,
@@ -236,16 +236,61 @@ function generateLargeNumberQuestion(difficulty: Difficulty): QuizQuestion {
   };
 }
 
-function generateCurrencyQuestion(difficulty: Difficulty, usdToKrw: number): QuizQuestion {
+function generateCurrencyQuestion(
+  difficulty: Difficulty,
+  usdToKrw: number,
+  currencyScope: CurrencyScope = 'all'
+): QuizQuestion {
   const rate = usdToKrw > 0 ? Math.round(usdToKrw) : 1400;
-  const presetsByDiff: Record<Difficulty, Array<{ label: string; usd: number; context: string }>> = {
+
+  const smallPresetsByDiff: Record<Difficulty, Array<{ label: string; usd: number; context: string }>> = {
     beginner: [
-      { label: '$10,000', usd: 10_000, context: '1만 달러' },
+      { label: '25¢', usd: 0.25, context: '쿼터 동전 · 자판기' },
+      { label: '50 cents', usd: 0.5, context: '동전 · 잔돈 (센트)' },
+      { label: '$1', usd: 1, context: '1달러 지폐 · 소액' },
+      { label: '$5', usd: 5, context: '카페 커피 한 잔' },
+      { label: '$10', usd: 10, context: '간단한 식사 한 끼' },
+      { label: '$20', usd: 20, context: '점심 식사 · 택시비' },
+      { label: '$50', usd: 50, context: '마트 장보기 · 의류' },
+      { label: '$100', usd: 100, context: '100달러 지폐 · 외식' },
+      { label: '$500', usd: 500, context: '가전제품 · 항공권' },
+      { label: '$1,000', usd: 1000, context: '노트북 · 1천 달러' },
+    ],
+    intermediate: [
+      { label: '75¢', usd: 0.75, context: '동전 3개 · 잔돈 (센트)' },
+      { label: '30 cents', usd: 0.3, context: '소액 할인 · 잔돈' },
+      { label: '$3.50', usd: 3.5, context: '아메리카노 · 간식' },
+      { label: '$9.99', usd: 9.99, context: '구독료 · 앱 결제' },
+      { label: '$15', usd: 15, context: '스트리밍 월 구독' },
+      { label: '$19.99', usd: 19.99, context: '온라인 쇼핑 가격' },
+      { label: '$49', usd: 49, context: '생활용품 · 신발' },
+      { label: '$120', usd: 120, context: '운동화 · 통신비' },
+      { label: '$250', usd: 250, context: '소형 가전 · 호텔 1박' },
+      { label: '$350', usd: 350, context: '무선 헤드폰 · 항공권' },
+      { label: '$750', usd: 750, context: '스마트폰 · 월세 일부' },
+    ],
+    master: [
+      { label: '15¢', usd: 0.15, context: '소액 수수료 · 센트' },
+      { label: '99¢', usd: 0.99, context: '앱스토어 소액 결제' },
+      { label: '$4.75', usd: 4.75, context: '라떼 한 잔 가격' },
+      { label: '$18.50', usd: 18.5, context: '식사 + 팁 결제' },
+      { label: '$68', usd: 68, context: '주유비 · 저녁 식사' },
+      { label: '$185', usd: 185, context: '아울렛 쇼핑 합계' },
+      { label: '$245', usd: 245, context: '주말 여행 숙박비' },
+      { label: '$420', usd: 420, context: '태블릿 · 가구 구매' },
+      { label: '$680', usd: 680, context: '왕복 항공권 가격' },
+      { label: '$890', usd: 890, context: '월세 · 전자기기' },
+    ],
+  };
+
+  const largePresetsByDiff: Record<Difficulty, Array<{ label: string; usd: number; context: string }>> = {
+    beginner: [
+      { label: '$10,000', usd: 10_000, context: '1만 달러 · 자동차/목돈' },
       { label: '$100,000', usd: 100_000, context: '미국 IT 신입 연봉' },
-      { label: '$1 million', usd: 1_000_000, context: '100만 달러' },
-      { label: '$5 million', usd: 5_000_000, context: '시드 투자금' },
-      { label: '$10 million', usd: 10_000_000, context: '1,000만 달러' },
-      { label: '$100 million', usd: 100_000_000, context: '1억 달러' },
+      { label: '$1 million', usd: 1_000_000, context: '100만 달러 · 자산가 기준' },
+      { label: '$5 million', usd: 5_000_000, context: '시드 투자금 규모' },
+      { label: '$10 million', usd: 10_000_000, context: '1,000만 달러 · 빌딩' },
+      { label: '$100 million', usd: 100_000_000, context: '1억 달러 · 기업 매출' },
     ],
     intermediate: [
       { label: '$250K', usd: 250_000, context: '시니어 엔지니어 보상' },
@@ -265,10 +310,39 @@ function generateCurrencyQuestion(difficulty: Difficulty, usdToKrw: number): Qui
   };
 
   let picked: { label: string; usd: number; context: string };
-  if (Math.random() < 0.55) {
+  const useEverydaySmall =
+    currencyScope === 'small' ? true : currencyScope === 'large' ? false : Math.random() < 0.5;
+
+  if (useEverydaySmall) {
+    if (Math.random() < 0.55) {
+      picked = pickRandom(smallPresetsByDiff[difficulty]);
+    } else if (Math.random() < 0.28) {
+      const centVals = difficulty === 'beginner' ? [10, 20, 25, 50] : [15, 35, 40, 60, 75, 80, 90];
+      const cents = pickRandom(centVals);
+      picked = {
+        label: Math.random() < 0.5 ? `${cents}¢` : `${cents} cents`,
+        usd: cents / 100,
+        context: '일상 소액 · 센트',
+      };
+    } else {
+      const dollarNums =
+        difficulty === 'beginner'
+          ? [2, 3, 7, 15, 25, 30, 40, 80, 200, 300, 600, 800]
+          : difficulty === 'intermediate'
+            ? [4.5, 12.5, 24.99, 35, 65, 85, 150, 280, 450, 650, 900]
+            : [6.75, 14.5, 29.99, 55, 78, 135, 265, 390, 540, 720, 950];
+      const val = pickRandom(dollarNums);
+      const formatted = Number.isInteger(val) ? val.toLocaleString('en-US') : val.toFixed(2);
+      picked = {
+        label: `$${formatted}`,
+        usd: val,
+        context: val <= 50 ? '일상 생활 · 외식비' : '일상 소비 · 쇼핑',
+      };
+    }
+  } else if (Math.random() < 0.55) {
     const scales = [
-      { suffix: 'K', mult: 1e3, ctx: '연봉 · 소비 규모' },
-      { suffix: 'M', mult: 1e6, ctx: '기업 투자 · 제작비' },
+      { suffix: 'K', mult: 1e3, ctx: '연봉 · 비즈니스 규모' },
+      { suffix: 'M', mult: 1e6, ctx: '기업 투자 · 뉴스 규모' },
       { suffix: 'B', mult: 1e9, ctx: '글로벌 기업 · M&A' },
     ];
     const sc = pickRandom(scales);
@@ -285,22 +359,50 @@ function generateCurrencyQuestion(difficulty: Difficulty, usdToKrw: number): Qui
       context: sc.ctx,
     };
   } else {
-    picked = pickRandom(presetsByDiff[difficulty]);
+    picked = pickRandom(largePresetsByDiff[difficulty]);
   }
-  const krw = picked.usd * rate;
+
+  const krw = Math.round(picked.usd * rate);
   const correct = `약 ${formatKoreanLargeNumber(krw)}원`;
 
-  const candidates = [
-    `약 ${formatKoreanLargeNumber(krw * 10)}원`,
-    `약 ${formatKoreanLargeNumber(krw / 10)}원`,
-    `약 ${formatKoreanLargeNumber(picked.usd * 1000)}원`,
-    `약 ${formatKoreanLargeNumber(krw * 2)}원`,
-    `약 ${formatKoreanLargeNumber(krw / 2)}원`,
-    `약 ${formatKoreanLargeNumber(krw * 100)}원`,
-    `약 ${formatKoreanLargeNumber(krw / 100)}원`,
-  ];
+  const rawCandidates =
+    picked.usd <= 1000
+      ? [
+          Math.round(krw * 10),
+          Math.round(krw / 10),
+          Math.round(krw * 2),
+          Math.round(krw * 0.5),
+          Math.round(krw * 1.5),
+          Math.round(krw * 5),
+          Math.round(krw * 100),
+        ]
+      : [
+          Math.round(krw * 10),
+          Math.round(krw / 10),
+          Math.round(picked.usd * 1000),
+          Math.round(krw * 2),
+          Math.round(krw / 2),
+          Math.round(krw * 100),
+          Math.round(krw / 100),
+        ];
+
+  const candidates = rawCandidates
+    .filter((v) => v >= 10)
+    .map((v) => `약 ${formatKoreanLargeNumber(v)}원`);
 
   const { options, correctIndex } = buildOptions(correct, candidates);
+
+  const usdReadable =
+    picked.usd < 1
+      ? `${Math.round(picked.usd * 100)}센트 ($${picked.usd.toFixed(2)})`
+      : `${formatKoreanLargeNumber(picked.usd)}달러`;
+
+  const hintText =
+    picked.usd < 1
+      ? '100센트(¢) = 1달러($)입니다. 50¢는 0.5달러, 25¢는 0.25달러로 계산하세요.'
+      : picked.usd <= 1000
+        ? `기준점 암기: $1 ≈ ${rate.toLocaleString('ko-KR')}원 · $10 ≈ ${formatKoreanLargeNumber(10 * rate)}원 · $100 ≈ ${formatKoreanLargeNumber(100 * rate)}원 · $1,000 ≈ ${formatKoreanLargeNumber(1000 * rate)}원`
+        : `먼저 달러를 한국어 큰 수(만/억)로 바꾼 뒤 ${rate.toLocaleString('ko-KR')}원을 곱하세요.`;
 
   return {
     id: nextId('currency'),
@@ -311,8 +413,8 @@ function generateCurrencyQuestion(difficulty: Difficulty, usdToKrw: number): Qui
     questionText: '한국 원화로 대략 얼마일까요?',
     options,
     correctIndex,
-    explanation: `${picked.label} (${formatKoreanLargeNumber(picked.usd)}달러) × ${rate.toLocaleString('ko-KR')}원 = ${formatKoreanLargeNumber(krw)}원`,
-    hint: `먼저 달러를 한국어 큰 수(만/억)로 바꾼 뒤 ${rate.toLocaleString('ko-KR')}원을 곱하세요.`,
+    explanation: `${picked.label} (${usdReadable}) × ${rate.toLocaleString('ko-KR')}원 ≈ ${formatKoreanLargeNumber(krw)}원`,
+    hint: hintText,
   };
 }
 
@@ -743,14 +845,15 @@ function generateAreaQuestion(difficulty: Difficulty): QuizQuestion {
 export function generateQuestion(
   categories: CategoryId[],
   difficulty: Difficulty,
-  usdToKrw: number
+  usdToKrw: number,
+  currencyScope: CurrencyScope = 'all'
 ): QuizQuestion {
   const cat = pickRandom(categories);
   switch (cat) {
     case 'large_number':
       return generateLargeNumberQuestion(difficulty);
     case 'currency':
-      return generateCurrencyQuestion(difficulty, usdToKrw);
+      return generateCurrencyQuestion(difficulty, usdToKrw, currencyScope);
     case 'weight':
       return generateWeightQuestion(difficulty);
     case 'distance':
@@ -771,7 +874,7 @@ export function generateQuizBatch(
   difficulty: Difficulty,
   count: number,
   usdToKrw: number,
-  options?: { uniqueAnswers?: boolean }
+  options?: { uniqueAnswers?: boolean; currencyScope?: CurrencyScope }
 ): QuizQuestion[] {
   const usedPrompts = new Set<string>();
   const usedAnswers = new Set<string>();
@@ -781,7 +884,7 @@ export function generateQuizBatch(
 
   while (questions.length < count && attempts < maxAttempts) {
     attempts++;
-    const q = generateQuestion(categories, difficulty, usdToKrw);
+    const q = generateQuestion(categories, difficulty, usdToKrw, options?.currencyScope ?? 'all');
     const key = `${q.category}:${q.prompt}`;
     const answerText = q.options[q.correctIndex];
     const promptOk = !usedPrompts.has(key);

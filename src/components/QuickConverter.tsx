@@ -50,8 +50,8 @@ export function QuickConverter({ settings, onUpdateSettings }: QuickConverterPro
   const [engInput, setEngInput] = useState('3.4 billion');
 
   // 2. Currency state
-  const [currencyAmount, setCurrencyAmount] = useState('25');
-  const [currencyScale, setCurrencyScale] = useState<1 | 1e3 | 1e6 | 1e9 | 1e12>(1e6);
+  const [currencyAmount, setCurrencyAmount] = useState('100');
+  const [currencyScale, setCurrencyScale] = useState<0.01 | 1 | 1e3 | 1e6 | 1e9 | 1e12>(1);
 
   // 3. Weight state
   const [lbVal, setLbVal] = useState('50');
@@ -312,13 +312,39 @@ export function QuickConverter({ settings, onUpdateSettings }: QuickConverterPro
           {/* 2. CURRENCY */}
           {activeCategory === 'currency' && (
             <div className="space-y-6">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-xs font-semibold text-slate-500 mr-1">자주 쓰는 예시:</span>
+                {[
+                  { label: '50¢', amount: '50', scale: 0.01 as const },
+                  { label: '$15', amount: '15', scale: 1 as const },
+                  { label: '$100', amount: '100', scale: 1 as const },
+                  { label: '$1,000', amount: '1000', scale: 1 as const },
+                  { label: '$100K', amount: '100', scale: 1e3 as const },
+                  { label: '$1M', amount: '1', scale: 1e6 as const },
+                  { label: '$1B', amount: '1', scale: 1e9 as const },
+                ].map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => {
+                      setCurrencyAmount(preset.amount);
+                      setCurrencyScale(preset.scale);
+                    }}
+                    className="px-2.5 py-1 text-xs font-mono-num font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-colors cursor-pointer"
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-600 mb-2">
-                    달러 금액 ($)
+                    {currencyScale === 0.01 ? '금액 (센트 ¢)' : '달러 금액 ($)'}
                   </label>
                   <input
                     type="number"
+                    step="any"
                     value={currencyAmount}
                     onChange={(e) => setCurrencyAmount(e.target.value)}
                     className="w-full px-4 py-3 text-lg font-mono-num bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white"
@@ -326,11 +352,12 @@ export function QuickConverter({ settings, onUpdateSettings }: QuickConverterPro
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-600 mb-2">
-                    영어 단위 선택
+                    단위 선택 (소액 ~ 큰 수)
                   </label>
-                  <div className="grid grid-cols-5 gap-1 p-1 bg-slate-100 rounded-xl">
+                  <div className="grid grid-cols-3 sm:grid-cols-6 gap-1 p-1 bg-slate-100 rounded-xl">
                     {[
-                      { label: '1', val: 1 as const },
+                      { label: '¢ 센트', val: 0.01 as const },
+                      { label: '$1', val: 1 as const },
                       { label: 'K (천)', val: 1e3 as const },
                       { label: 'M (백만)', val: 1e6 as const },
                       { label: 'B (십억)', val: 1e9 as const },
@@ -359,11 +386,15 @@ export function QuickConverter({ settings, onUpdateSettings }: QuickConverterPro
 
               <div className="p-6 bg-slate-50 border border-slate-200 rounded-2xl">
                 <div className="text-xs text-slate-500 font-mono-num">
-                  ${usdTotal.toLocaleString('en-US')} ({formatKoreanLargeNumber(usdTotal)} 달러) ×{' '}
-                  {settings.usdToKrw.toLocaleString('ko-KR')}원
+                  {usdTotal > 0 && usdTotal < 1
+                    ? `${Math.round(usdTotal * 100)}¢ ($${usdTotal.toFixed(2)})`
+                    : `$${usdTotal.toLocaleString('en-US', { maximumFractionDigits: 2 })}${
+                        usdTotal >= 1000 ? ` (${formatKoreanLargeNumber(usdTotal)} 달러)` : ''
+                      }`}{' '}
+                  × {settings.usdToKrw.toLocaleString('ko-KR')}원
                 </div>
                 <div className="font-display text-3xl sm:text-5xl font-bold text-blue-600 mt-1.5">
-                  약 {formatKoreanLargeNumber(krwTotal)}원
+                  약 {formatKoreanLargeNumber(Math.round(krwTotal))}원
                 </div>
                 <div className="font-mono-num text-sm text-slate-500 mt-2">
                   정확한 계산: {Math.round(krwTotal).toLocaleString('ko-KR')}원

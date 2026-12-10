@@ -123,6 +123,15 @@ export function formatPromptForSpeech(prompt: string, category: CategoryId): str
   }
 
   if (category === 'currency') {
+    const centSymbolMatch = text.match(/^(\d+)\s*¢$/);
+    if (centSymbolMatch) {
+      const c = Number(centSymbolMatch[1]);
+      return `${c} ${c === 1 ? 'cent' : 'cents'}`;
+    }
+    if (/\bcents?\b/i.test(text) && !text.includes('$')) {
+      return text;
+    }
+
     const hasDollar = text.includes('$');
     text = text.replace(/\$/g, '').trim();
     const expanded = text
@@ -131,6 +140,20 @@ export function formatPromptForSpeech(prompt: string, category: CategoryId): str
       .replace(/(\d+(?:\.\d+)?)\s*B\b/gi, '$1 billion')
       .replace(/(\d+(?:\.\d+)?)\s*T\b/gi, '$1 trillion');
     if (!hasDollar) return expanded;
+
+    // Plain decimal price like "19.99" or "3.50" (without thousand/million/billion/trillion)
+    const decimalPriceMatch = expanded.match(/^([\d,]+)\.(\d{1,2})$/);
+    if (decimalPriceMatch) {
+      const dollarsNum = Number(decimalPriceMatch[1].replace(/,/g, ''));
+      const centsNum = Number(decimalPriceMatch[2].padEnd(2, '0'));
+      const dollarLabel = dollarsNum === 1 ? 'dollar' : 'dollars';
+      if (centsNum === 0) {
+        return `${decimalPriceMatch[1]} ${dollarLabel}`;
+      }
+      const centLabel = centsNum === 1 ? 'cent' : 'cents';
+      return `${decimalPriceMatch[1]} ${dollarLabel} and ${centsNum} ${centLabel}`;
+    }
+
     const isSingularOne = expanded === '1';
     return `${expanded} ${isSingularOne ? 'dollar' : 'dollars'}`;
   }

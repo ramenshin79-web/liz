@@ -13,6 +13,7 @@ import {
 import {
   CATEGORIES,
   CategoryId,
+  CurrencyScope,
   Difficulty,
   QuizQuestion,
   QuizRecord,
@@ -61,6 +62,12 @@ const DIFFICULTY_OPTIONS: Array<{ id: Difficulty; label: string; desc: string }>
   { id: 'master', label: '마스터', desc: '문장형 숫자 · 고난도 암산' },
 ];
 
+const CURRENCY_SCOPE_OPTIONS: Array<{ id: CurrencyScope; label: string; desc: string }> = [
+  { id: 'all', label: '전체 혼합', desc: '소액 + 뉴스/사업' },
+  { id: 'small', label: '일상 소액', desc: '센트(¢) · $1~$1,000' },
+  { id: 'large', label: '뉴스 · 사업', desc: '$10K · $M · $B · $T' },
+];
+
 function shuffleArray<T>(arr: T[]): T[] {
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -82,6 +89,7 @@ export function FlipCardQuiz({
   const [selectedCategories, setSelectedCategories] = useState<CategoryId[]>(['large_number']);
   const [customCategories, setCustomCategories] = useState<CategoryId[]>(['large_number']);
   const [difficulty, setDifficulty] = useState<Difficulty>('intermediate');
+  const [currencyScope, setCurrencyScope] = useState<CurrencyScope>('all');
 
   // Playing state
   const [matchCards, setMatchCards] = useState<MatchCardItem[]>([]);
@@ -172,7 +180,7 @@ export function FlipCardQuiz({
         difficulty,
         pairCount,
         settings.usdToKrw,
-        { uniqueAnswers: true }
+        { uniqueAnswers: true, currencyScope }
       );
 
       const deck: MatchCardItem[] = [];
@@ -209,7 +217,8 @@ export function FlipCardQuiz({
         activeCats,
         difficulty,
         effectiveCardCount,
-        settings.usdToKrw
+        settings.usdToKrw,
+        { currencyScope }
       );
 
       const deck: FlashCardItem[] = questions.map((q, idx) => ({
@@ -235,6 +244,7 @@ export function FlipCardQuiz({
     setPhase('playing');
   }, [
     clearMismatchTimer,
+    currencyScope,
     difficulty,
     effectiveCardCount,
     selectedCategories,
@@ -556,6 +566,58 @@ export function FlipCardQuiz({
                   );
                 })}
               </div>
+            </div>
+          </div>
+
+          <div className="mt-5 pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-red-600">화폐 출제 범위</span>
+                <span
+                  className={`text-[11px] font-medium ${
+                    selectedCategories.includes('currency') ? 'text-blue-600' : 'text-slate-400'
+                  }`}
+                >
+                  {selectedCategories.includes('currency')
+                    ? '화폐 영역 적용 중'
+                    : '선택 시 화폐 자동 포함'}
+                </span>
+              </div>
+            </div>
+            <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-xl shrink-0">
+              {CURRENCY_SCOPE_OPTIONS.map((opt) => {
+                const active = selectedCategories.includes('currency') && currencyScope === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      setCurrencyScope(opt.id);
+                      if (!selectedCategories.includes('currency')) {
+                        const next =
+                          selectedCategories.length === 1 &&
+                          selectedCategories[0] === 'large_number'
+                            ? (['currency'] as CategoryId[])
+                            : ([...selectedCategories, 'currency'] as CategoryId[]);
+                        setSelectedCategories(next);
+                        if (next.length < ALL_CATEGORY_IDS.length) {
+                          setCustomCategories(next);
+                        }
+                      }
+                    }}
+                    className={`px-3 py-2 rounded-lg text-left transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-white text-blue-600 shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <div className="text-xs font-semibold whitespace-nowrap">{opt.label}</div>
+                    <div className="text-[10px] text-slate-500 mt-0.5 whitespace-nowrap">
+                      {opt.desc}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </section>

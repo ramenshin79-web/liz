@@ -239,7 +239,15 @@ export function LargeNumberGraphic() {
 /* ============================================================================
  * 2. CURRENCY: Proportional Scale & Asset Architecture
  * ========================================================================== */
-const CURRENCY_TIERS = [
+const CURRENCY_SMALL_TIERS = [
+  { label: '50¢', usd: 0.5, desc: '동전 잔돈 · 소액 팁', bars: 1 },
+  { label: '$5', usd: 5, desc: '카페 커피 · 간단한 간식', bars: 2 },
+  { label: '$20', usd: 20, desc: '외식 한 끼 · 택시비', bars: 3 },
+  { label: '$100', usd: 100, desc: '100달러 지폐 · 장보기', bars: 4 },
+  { label: '$1,000', usd: 1_000, desc: '노트북 · 항공권 · 월세', bars: 5 },
+];
+
+const CURRENCY_LARGE_TIERS = [
   { label: '$100K', usd: 100_000, desc: '미국 시니어 평균 연봉 구간', bars: 1 },
   { label: '$1M', usd: 1_000_000, desc: '서울 핵심지 아파트 1채 규모', bars: 2 },
   { label: '$10M', usd: 10_000_000, desc: '중소형 빌딩 · 시리즈A 투자', bars: 3 },
@@ -248,27 +256,62 @@ const CURRENCY_TIERS = [
 ];
 
 export function CurrencyGraphic({ usdToKrw }: { usdToKrw: number }) {
-  const [selectedIdx, setSelectedIdx] = useState(1); // $1M default
-  const tier = CURRENCY_TIERS[selectedIdx];
-  const krw = tier.usd * usdToKrw;
+  const [scaleMode, setScaleMode] = useState<'small' | 'large'>('small');
+  const [selectedIdx, setSelectedIdx] = useState(2); // $20 or $10M default
+  const tiers = scaleMode === 'small' ? CURRENCY_SMALL_TIERS : CURRENCY_LARGE_TIERS;
+  const tier = tiers[selectedIdx] ?? tiers[0];
+  const krw = Math.round(tier.usd * usdToKrw);
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap gap-2">
-        {CURRENCY_TIERS.map((t, idx) => (
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex p-1 bg-slate-100 rounded-xl">
           <button
-            key={t.label}
             type="button"
-            onClick={() => setSelectedIdx(idx)}
-            className={`px-3.5 py-1.5 text-xs font-mono-num font-semibold rounded-lg border transition-colors cursor-pointer ${
-              selectedIdx === idx
-                ? 'bg-slate-900 text-white border-slate-900'
-                : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'
+            onClick={() => {
+              setScaleMode('small');
+              setSelectedIdx(2);
+            }}
+            className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+              scaleMode === 'small'
+                ? 'bg-white text-blue-600 shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            {t.label}
+            일상 소액 (50¢ ~ $1,000)
           </button>
-        ))}
+          <button
+            type="button"
+            onClick={() => {
+              setScaleMode('large');
+              setSelectedIdx(1);
+            }}
+            className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+              scaleMode === 'large'
+                ? 'bg-white text-blue-600 shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            뉴스 · 사업 ($100K ~ $1B)
+          </button>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {tiers.map((t, idx) => (
+            <button
+              key={t.label}
+              type="button"
+              onClick={() => setSelectedIdx(idx)}
+              className={`px-3.5 py-1.5 text-xs font-mono-num font-semibold rounded-lg border transition-colors cursor-pointer ${
+                selectedIdx === idx
+                  ? 'bg-slate-900 text-white border-slate-900'
+                  : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="bg-[#FAFBFD] border border-slate-200 rounded-2xl p-4 sm:p-6">
@@ -281,13 +324,13 @@ export function CurrencyGraphic({ usdToKrw }: { usdToKrw: number }) {
           {/* Baseline horizon */}
           <line x1="40" y1="184" x2="680" y2="184" stroke="#94A3B8" strokeWidth="1" />
 
-          {CURRENCY_TIERS.map((t, idx) => {
+          {tiers.map((t, idx) => {
             const x = 72 + idx * 124;
             const heights = [30, 56, 88, 122, 152];
             const h = heights[idx];
             const y = 184 - h;
             const active = idx === selectedIdx;
-            const krwLabel = formatKoreanLargeNumber(t.usd * usdToKrw);
+            const krwLabel = formatKoreanLargeNumber(Math.round(t.usd * usdToKrw));
 
             return (
               <g
